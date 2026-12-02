@@ -1159,7 +1159,7 @@
     "type": "function",
     "z": "3ecab1b2e5c00801",
     "name": "Simulador publico · 10 s · sin PLC",
-    "func": "// DEMOSTRACIÓN PÚBLICA MOGA08 — NO controla ningún PLC físico o simulado.\n// Los eventos son sintéticos y se repiten cada 10 segundos.\nconst eventos = [\n    {cantidad: 5,  sector: 1},\n    {cantidad: 15, sector: 2},\n    {cantidad: 25, sector: 3},\n    {cantidad: 12, sector: 4},\n    {cantidad: 27, sector: 5},\n    {sinDatos: true}\n];\nconst umbralPreventivo = 10;\nconst umbralCritico = 20;\nlet paso = context.get('paso') || 0;\nconst evento = eventos[paso % eventos.length];\ncontext.set('paso', paso + 1);\nconst conectado = !evento.sinDatos;\nlet lecturas = context.get('lecturas') || 0;\nlet suma = context.get('suma') || 0;\nlet maximo = context.get('maximo') || 0;\nlet eventosCriticos = context.get('eventosCriticos') || 0;\nlet eventosAlerta = context.get('eventosAlerta') || 0;\nlet lecturasRecibidas = context.get('lecturasRecibidas') || 0;\nlet instantes = context.get('instantes') || 0;\nlet criticaAnterior = context.get('criticaAnterior') || false;\nlet ultimoSector = context.get('ultimoSector') || 1;\nlet ultimaCantidad = context.get('ultimaCantidad') || 0;\ninstantes++;\nlet cantidad = ultimaCantidad;\nlet sector = ultimoSector;\nlet preventiva = false;\nlet critica = false;\nif (conectado) {\n    cantidad = evento.cantidad;\n    sector = evento.sector;\n    lecturas++;\n    lecturasRecibidas++;\n    suma += cantidad;\n    maximo = Math.max(maximo, cantidad);\n    preventiva = cantidad >= umbralPreventivo && cantidad < umbralCritico;\n    critica = cantidad >= umbralCritico;\n    if (critica && !criticaAnterior) eventosCriticos++;\n    if (cantidad >= umbralPreventivo) eventosAlerta++;\n    context.set('ultimaCantidad', cantidad);\n    context.set('ultimoSector', sector);\n}\n// Durante la interrupción se rompe la continuidad de la alarma crítica.\ncriticaAnterior = conectado && critica;\ncontext.set('lecturas', lecturas);\ncontext.set('suma', suma);\ncontext.set('maximo', maximo);\ncontext.set('eventosCriticos', eventosCriticos);\ncontext.set('eventosAlerta', eventosAlerta);\ncontext.set('lecturasRecibidas', lecturasRecibidas);\ncontext.set('instantes', instantes);\ncontext.set('criticaAnterior', criticaAnterior);\nconst promedio = lecturas ? Number((suma / lecturas).toFixed(1)) : 0;\nconst pctAlerta = lecturas ? Number((100 * eventosAlerta / lecturas).toFixed(1)) : 0;\nconst pctDisponibilidad = Number((100 * lecturasRecibidas / instantes).toFixed(1));\nconst estado = conectado ? '▶ SIMULACIÓN ACTIVA' : '⏸ DATOS INTERRUMPIDOS (SIMULADO)';\nconst crearMensaje = value => ({payload: value});\nconst resultado = [\n    crearMensaje(conectado ? cantidad : '—'),\n    crearMensaje(conectado ? '🟢 DATOS SIMULADOS ACTIVOS' : '🔴 INTERRUPCIÓN SIMULADA'),\n    crearMensaje(conectado ? (preventiva ? 'ALERTA PREVENTIVA' : 'NORMAL') : 'SIN DATOS'),\n    crearMensaje(conectado ? (critica ? 'ALERTA CRÍTICA' : 'NORMAL') : 'SIN DATOS'),\n    crearMensaje(estado)\n];\nfor (let i = 1; i <= 5; i++) {\n    resultado.push(crearMensaje(conectado && critica && sector === i\n        ? '🟢 SOLICITUD SIMULADA' : (conectado ? '⚪ INACTIVO' : '⚪ SIN DATOS')));\n}\nresultado.push(\n    crearMensaje(maximo), crearMensaje(maximo),\n    crearMensaje(promedio), crearMensaje(promedio),\n    crearMensaje(eventosCriticos), crearMensaje(eventosCriticos),\n    crearMensaje(pctAlerta), crearMensaje(pctAlerta),\n    crearMensaje(pctDisponibilidad), crearMensaje(pctDisponibilidad),\n    conectado ? {topic:'Plagas', payload:cantidad} : null,\n    conectado ? {topic:'Umbral crítico',payload:umbralCritico} : null,\n    conectado ? {topic:critica ? 'Solicitado' : 'Inactivo',payload:{plagas:cantidad,tratamiento:critica?1:0}} : null,\n    crearMensaje('Node-RED Cloud · detecciones sintéticas'),\n    crearMensaje(conectado ? 'Sector ' + sector : 'Lectura interrumpida'),\n    crearMensaje('Solo visualización: sin enlace a PLCSIM; no hay órdenes START/STOP ni tratamientos reales')\n);\nreturn resultado;",
+    "func": "// DEMOSTRACIÓN PÚBLICA MOGA08 — NO controla ningún PLC físico o simulado.\n// Los eventos son sintéticos y se repiten cada 10 segundos.\nconst eventos = [\n    {cantidad: 5,  sector: 1},\n    {cantidad: 15, sector: 2},\n    {cantidad: 25, sector: 3},\n    {cantidad: 12, sector: 4},\n    {cantidad: 27, sector: 5},\n    {sinDatos: true}\n];\nconst umbralPreventivo = 10;\nconst umbralCritico = 20;\nlet paso = context.get('paso') || 0;\nconst evento = eventos[paso % eventos.length];\ncontext.set('paso', paso + 1);\nconst conectado = !evento.sinDatos;\nlet lecturas = context.get('lecturas') || 0;\nlet suma = context.get('suma') || 0;\nlet maximo = context.get('maximo') || 0;\nlet eventosCriticos = context.get('eventosCriticos') || 0;\nlet eventosAlerta = context.get('eventosAlerta') || 0;\nlet lecturasRecibidas = context.get('lecturasRecibidas') || 0;\nlet instantes = context.get('instantes') || 0;\nlet criticaAnterior = context.get('criticaAnterior') || false;\nlet ultimoSector = context.get('ultimoSector') || 1;\nlet ultimaCantidad = context.get('ultimaCantidad') || 0;\ninstantes++;\nlet cantidad = ultimaCantidad;\nlet sector = ultimoSector;\nlet preventiva = false;\nlet critica = false;\nif (conectado) {\n    cantidad = evento.cantidad;\n    sector = evento.sector;\n    lecturas++;\n    lecturasRecibidas++;\n    suma += cantidad;\n    maximo = Math.max(maximo, cantidad);\n    preventiva = cantidad >= umbralPreventivo && cantidad < umbralCritico;\n    critica = cantidad >= umbralCritico;\n    if (critica && !criticaAnterior) eventosCriticos++;\n    if (cantidad >= umbralPreventivo) eventosAlerta++;\n    context.set('ultimaCantidad', cantidad);\n    context.set('ultimoSector', sector);\n}\n// Durante la interrupción se rompe la continuidad de la alarma crítica.\ncriticaAnterior = conectado && critica;\ncontext.set('lecturas', lecturas);\ncontext.set('suma', suma);\ncontext.set('maximo', maximo);\ncontext.set('eventosCriticos', eventosCriticos);\ncontext.set('eventosAlerta', eventosAlerta);\ncontext.set('lecturasRecibidas', lecturasRecibidas);\ncontext.set('instantes', instantes);\ncontext.set('criticaAnterior', criticaAnterior);\nconst promedio = lecturas ? Number((suma / lecturas).toFixed(1)) : 0;\nconst pctAlerta = lecturas ? Number((100 * eventosAlerta / lecturas).toFixed(1)) : 0;\nconst pctDisponibilidad = Number((100 * lecturasRecibidas / instantes).toFixed(1));\n\n// Historial exportable: memoria volátil de Render (máximo 5.000 ciclos).\n// No registra datos reales del PLC, solo esta demostración sintética.\nconst historialDescarga = flow.get('moga08_historial_excel') || [];\nhistorialDescarga.push({\n    fechaISO: new Date().toISOString(),\n    ciclo: paso + 1,\n    hayDatos: conectado,\n    plagas: conectado ? cantidad : null,\n    sector: conectado ? sector : null,\n    alertaPreventiva: conectado ? preventiva : null,\n    alertaCritica: conectado ? critica : null,\n    tratamientoSimulado: conectado ? (critica ? sector : 0) : null,\n    umbralPreventivo: umbralPreventivo,\n    umbralCritico: umbralCritico,\n    kpiMaximo: maximo,\n    kpiPromedio: promedio,\n    kpiAlarmasCriticas: eventosCriticos,\n    kpiTiempoAlerta: pctAlerta,\n    kpiDisponibilidad: pctDisponibilidad\n});\nif (historialDescarga.length > 5000) {\n    historialDescarga.splice(0, historialDescarga.length - 5000);\n}\nflow.set('moga08_historial_excel', historialDescarga);\n\nconst estado = conectado ? '▶ SIMULACIÓN ACTIVA' : '⏸ DATOS INTERRUMPIDOS (SIMULADO)';\nconst crearMensaje = value => ({payload: value});\nconst resultado = [\n    crearMensaje(conectado ? cantidad : '—'),\n    crearMensaje(conectado ? '🟢 DATOS SIMULADOS ACTIVOS' : '🔴 INTERRUPCIÓN SIMULADA'),\n    crearMensaje(conectado ? (preventiva ? 'ALERTA PREVENTIVA' : 'NORMAL') : 'SIN DATOS'),\n    crearMensaje(conectado ? (critica ? 'ALERTA CRÍTICA' : 'NORMAL') : 'SIN DATOS'),\n    crearMensaje(estado)\n];\nfor (let i = 1; i <= 5; i++) {\n    resultado.push(crearMensaje(conectado && critica && sector === i\n        ? '🟢 SOLICITUD SIMULADA' : (conectado ? '⚪ INACTIVO' : '⚪ SIN DATOS')));\n}\nresultado.push(\n    crearMensaje(maximo), crearMensaje(maximo),\n    crearMensaje(promedio), crearMensaje(promedio),\n    crearMensaje(eventosCriticos), crearMensaje(eventosCriticos),\n    crearMensaje(pctAlerta), crearMensaje(pctAlerta),\n    crearMensaje(pctDisponibilidad), crearMensaje(pctDisponibilidad),\n    conectado ? {topic:'Plagas', payload:cantidad} : null,\n    conectado ? {topic:'Umbral crítico',payload:umbralCritico} : null,\n    conectado ? {topic:critica ? 'Solicitado' : 'Inactivo',payload:{plagas:cantidad,tratamiento:critica?1:0}} : null,\n    crearMensaje('Node-RED Cloud · detecciones sintéticas'),\n    crearMensaje(conectado ? 'Sector ' + sector : 'Lectura interrumpida'),\n    crearMensaje('Solo visualización: sin enlace a PLCSIM; no hay órdenes START/STOP ni tratamientos reales')\n);\nreturn resultado;",
     "outputs": 26,
     "timeout": 0,
     "noerr": 0,
@@ -1273,5 +1273,103 @@
         "demo_core_flow00001"
       ]
     ]
+  },
+  {
+    "id": "moga08_grupo_exportar_excel",
+    "type": "ui-group",
+    "name": "07 · Exportación de registros a Excel",
+    "page": "c30242d735a4b997",
+    "width": 12,
+    "height": 1,
+    "order": 7,
+    "showTitle": true,
+    "className": "",
+    "visible": true,
+    "disabled": false,
+    "groupType": "default",
+    "keepLoaded": false,
+    "tab": ""
+  },
+  {
+    "id": "moga08_widget_descargar_xlsx",
+    "type": "ui-template",
+    "z": "3ecab1b2e5c00801",
+    "group": "moga08_grupo_exportar_excel",
+    "page": "",
+    "ui": "",
+    "name": "Descargar historial Excel",
+    "order": 1,
+    "width": 12,
+    "height": 2,
+    "head": "",
+    "format": "<template>\n  <div class=\"moga08-exportar\">\n    <div class=\"moga08-exportar-info\">\n      <div class=\"moga08-exportar-titulo\">Respaldo del historial de detecciones</div>\n      <div class=\"moga08-exportar-detalle\">Excel (.xlsx) con lecturas cada 10 s, estados, sectores y los cinco KPI. Guarda una copia antes de que Render se reinicie.</div>\n    </div>\n    <a href=\"/descargar-historial.xlsx\" download=\"MOGA08_Historial.xlsx\" class=\"moga08-exportar-boton\" aria-label=\"Descargar historial de detecciones en Excel\">\n      <span aria-hidden=\"true\">⬇</span> Descargar historial en Excel\n    </a>\n  </div>\n</template>\n<style>\n  .moga08-exportar {display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 10px 18px;}\n  .moga08-exportar-info {flex:1 1 330px;color:#254638;}\n  .moga08-exportar-titulo {font-size:16px;font-weight:650;margin-bottom:6px;}\n  .moga08-exportar-detalle {font-size:13px;line-height:1.5;color:#53695a;}\n  .moga08-exportar-boton {display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 22px;border-radius:11px;background:#237b50;color:#fff !important;text-decoration:none;font-weight:650;box-shadow:0 3px 10px rgba(31,109,69,.16);transition:background .15s ease;white-space:normal;text-align:center;}\n  .moga08-exportar-boton:hover,.moga08-exportar-boton:focus {background:#175d39;}\n</style>",
+    "storeOutMessages": true,
+    "passthru": false,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 1410,
+    "y": 1350,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "moga08_http_historial_excel",
+    "type": "http in",
+    "z": "3ecab1b2e5c00801",
+    "name": "Descargar Excel (sin autenticación; datos sintéticos)",
+    "url": "/descargar-historial.xlsx",
+    "method": "get",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 310,
+    "y": 1360,
+    "wires": [
+      [
+        "moga08_generar_archivo_xlsx"
+      ]
+    ]
+  },
+  {
+    "id": "moga08_generar_archivo_xlsx",
+    "type": "function",
+    "z": "3ecab1b2e5c00801",
+    "name": "Generar Excel desde memoria",
+    "func": "// Respuesta HTTP en .xlsx, sin archivos temporales en el servidor.\nconst exportador = global.get('moga08Excel');\nconst registros = flow.get('moga08_historial_excel') || [];\nif (!exportador || typeof exportador.crearExcel !== 'function') {\n    msg.statusCode = 503;\n    msg.payload = 'El exportador Excel no está disponible';\n    node.error('Falta moga08-excel.js / exceljs');\n    return msg;\n}\nexportador.crearExcel(registros).then(archivo => {\n    msg.statusCode = 200;\n    msg.headers = {\n      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',\n      'Content-Disposition': 'attachment; filename=\"MOGA08_Historial.xlsx\"',\n      'Cache-Control': 'no-store',\n      'X-Content-Type-Options': 'nosniff'\n    };\n    msg.payload = archivo;\n    node.send(msg);\n    node.done();\n}).catch(error => {\n    node.error('No se pudo crear el archivo Excel: ' + error.message);\n    msg.statusCode = 500;\n    msg.headers = {'Content-Type':'text/plain; charset=utf-8'};\n    msg.payload = 'No se pudo generar el Excel';\n    node.send(msg);\n    node.done();\n});\nreturn null;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 585,
+    "y": 1360,
+    "wires": [
+      [
+        "moga08_responder_xlsx"
+      ]
+    ]
+  },
+  {
+    "id": "moga08_responder_xlsx",
+    "type": "http response",
+    "z": "3ecab1b2e5c00801",
+    "name": "Entregar historial .xlsx",
+    "statusCode": "",
+    "headers": {},
+    "x": 855,
+    "y": 1360,
+    "wires": []
+  },
+  {
+    "id": "moga08_comentario_export_xlsx",
+    "type": "comment",
+    "z": "3ecab1b2e5c00801",
+    "name": "Excel: almacenamiento en RAM; se borra con reinicios de Render Free. Descargar periódicamente.",
+    "info": "Datos sintéticos; archivo público sin credenciales. Máximo 5.000 lecturas, ~13,9 horas.",
+    "x": 570,
+    "y": 1300,
+    "wires": []
   }
 ]
