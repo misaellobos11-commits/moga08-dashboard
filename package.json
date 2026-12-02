@@ -1,0 +1,16 @@
+{
+  "name": "moga08-dashboard-publico",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dashboard publico de simulacion para evaluacion MOGA08 (sin PLC ni mandos)",
+  "scripts": {
+    "start": "node-red -u . -s ./settings.js ./flows.json"
+  },
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "dependencies": {
+    "node-red": "4.1.1",
+    "@flowfuse/node-red-dashboard": "1.37.0"
+  }
+}
