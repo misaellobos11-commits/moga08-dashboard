@@ -7,6 +7,7 @@ module.exports = {
     httpNodeRoot: '/',
     flowFile: 'flows.json',
     functionExternalModules: false,
+    functionGlobalContext: { moga08Excel: require('./moga08-excel') },
     credentialSecret: process.env.NODE_RED_CREDENTIAL_SECRET || 'moga08-publica-sin-credenciales',
     logging: { console: { level: 'info', metrics: false, audit: false } },
     editorTheme: { tours: false }
